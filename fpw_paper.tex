@@ -1,0 +1,725 @@
+\documentclass[12pt]{article}
+
+\usepackage{makecell,ragged2e}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage[switch]{lineno}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[natbibapa]{apacite}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.multipart}
+\usepackage{float}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.7}
+
+\doublespacing
+\linenumbers
+
+\newcommand{\daterange}{Nov 2024 - Feb 2025}
+\newcommand{\dbs}{Google Scholar, Semantic Scholar}
+
+\newcommand{\recGS}{450}
+\newcommand{\recSS}{450}
+\newcommand{\recTotal}{900}
+\newcommand{\dupRemoved}{357}
+\newcommand{\recAfterDedup}{543}
+\newcommand{\recScreened}{543}
+\newcommand{\repSought}{-}
+\newcommand{\repNotRetrieved}{-}
+\newcommand{\repAssessed}{-}
+\newcommand{\excOne}{Not FPW optimization: 400}
+\newcommand{\excTwo}{Review/editorial: -}
+\newcommand{\excThree}{Insufficient methods/results: -}
+\newcommand{\excFour}{Out of scope (not agriculture): -}
+\newcommand{\excFive}{No Environmental Endpoint: 54}
+\newcommand{\studiesIncluded}{89}
+
+
+\begin{document}
+
+Word Count: 8787
+
+\begin{center}
+ {\LARGE Optimization of Fertilizer, Pesticide, and Water in Agriculture: A Scoping Review}\\[1em]
+ \normalsize
+ H. Tavares\textsuperscript{1*}, E. Serra\textsuperscript{1}, S. Bonecker \textsuperscript{2}\\
+ \textsuperscript{1}\,Escola Politecnica, Universidade Federal do Rio de Janeiro, Av Athos da Silveira Ramos, 149, RJ, Brazil\\
+ \textsuperscript{2}\,Instituto de Biologia, Universidade Federal do Rio de Janeiro, Av Athos da Silveira Ramos, 149, RJ, Brazil\\
+ *Corresponding author: htt.tavares@gmail.com
+\end{center}
+
+
+
+
+\section*{Core Ideas}
+\begin{itemize}\setlength{\itemsep}{0.5ex}
+\item Environmental quality is mostly constrained-not optimized-in FPW models.
+\item Soil-health is seldom a first-order target; biology is virtually absent.
+\item Make fate-transport endpoints (leaching, salinity, residues) explicit objectives.
+\item Validation rarely uses field measurements, creating a validation gap.
+\item Agenda: model-ready soil-health indices, hybrid MP-ML, open benchmarks.
+\end{itemize}
+
+\begin{abstract}
+Optimization models for fertilizer, pesticide, and water increasingly guide agricultural decisions, yet environmental validation remains limited. In a PRISMA-ScR-aligned scoping review of 89 studies, environmental aims were labeled in only 43 papers versus 77 economic labels; most "environment-aware" designs enforce caps or proxies rather than optimize process outcomes. Water use is the dominant resource target (60 papers), followed by fertilizer (45) and pesticides (14). Soil-health is rarely explicit: biological indicators appear $\leq$ 2 times per method family, and truly comprehensive treatments occur once. Direct field/experimental validation is reported by 14 studies (7.9\%); environmental endpoints most frequently analyzed are Water Use and Depletion (58), Nitrogen in Waters (18), and Soil Health/Carbon (15). Methodologically, water problems skew to mathematical programming with process constraints, while fertilizer/pesticide models lean on ML/MH surrogates that can introduce suboptimality gaps. Evidence is geographically and crop-biased (e.g., grain systems in China and Iran; grains in 60/89, 67.4\%), limiting transferability. We recommend: model-ready soil-health indices; hybrid MP-ML frameworks that preserve mechanistic realism; open, measurement-anchored validation benchmarks; and broader agroecosystem coverage. Elevating soil-health and fate-transport outcomes to primary optimization objectives is important for credible environmental gains.
+\end{abstract}
+
+\section*{Plain Language Summary}
+The literature in fertilizer, pesticide and water optimization in agriculture lacks focus on soil-health, which is considered extremely important for sustainability. Furthermore, there are biases in the contents of the optimization: most of the studies are from a small number of countries, consider only a small number of crops, overemphasize water, among other tendencies. 
+
+\section*{Abbreviations}
+\begin{description}
+\item[ACO] Ant colony optimization
+\item[ADP] Approximate dynamic programming
+\item[AIC] Akaike Information Criterion
+\item[BIC] Bayesian Information Criterion
+\item[CEC] Cation exchange capacity
+\item[CVaR] Conditional Value at Risk
+\item[DRL] Deep reinforcement learning
+\item[FPW] Fertilizer, Pesticide, and Water
+\item[GAMS] General Algebraic Modeling System
+\item[LCA] Life-cycle assessment
+\item[LP] Linear programming
+\item[MH] Metaheuristics
+\item[MILP] Mixed-integer linear programming
+\item[MINLP] Mixed-integer nonlinear programming
+\item[ML] Machine learning
+\item[MP] Mathematical programming
+\item[NLP] Nonlinear programming
+\item[NSGA-II/III] Non-dominated Sorting Genetic Algorithm II/III
+\item[PMN] Potential nitrogen mineralization
+\item[RS] Remote sensing
+\item[SAR] Sodium adsorption ratio
+\item[SDP] Stochastic dynamic programming
+\item[SOC] Soil organic carbon
+\item[SOM] Soil organic matter
+\item[TOPSIS] Technique for Order Preference by Similarity to Ideal Solution
+\item[WEF] Water-Energy-Food (nexus)
+\end{description}
+
+\section{Introduction}
+
+Modern agriculture faces a severe dilemma: to feed a growing population while maintaining agro-ecosystem sustainability. A particularly problematic issue in this predicament is that a central pillar, soil-health, is often either overlooked or only timidly considered by researchers and practitioners of sustainable agriculture. In particular, in the literature of optimal decision making in resource allocation, it is usually relegated to a secondary factor at best. Other issues can also be found in this research field.
+
+We study how the literature of resource allocation optimization in agriculture treats soil-health, its apparent contextual biases and technical depths of modeling and solution.
+
+\subsection{Environmental Stakes: Resource Use, Fate-Transport Pathways, and Water-Soil Quality Impacts}
+
+Excessive fertilizer, pesticide, and water (FPW) application degrades environmental quality by accelerating nutrient transfers to aquatic systems, mobilizing pesticide residues, and altering soil physical properties \citep{109,111}. Nitrate and phosphorus are exported through percolation and surface runoff, promoting eutrophication, while pesticides move in dissolved and sediment-bound forms; inadequate irrigation management triggers waterlogging and secondary salinization that reduce land productivity \citep{109,111}.
+
+Environmental outcomes result from interactions among input timing, hydrologic transport processes, and biogeochemical transformations, with water management determining hydraulic drivers and soil characteristics governing storage, reaction rates, and preferential flow pathways \citep{111,117}. Since FPW decisions are coupled-irrigation timing affects percolation and nitrate leaching, fertilizer application modifies concentration peaks, pesticide formulation influences sorption-optimizing individual inputs independently can redistribute rather than diminish pollutant loads, underscoring the need for integrated decision-making that monitors pollutant fluxes and soil-condition evolution \citep{115,117}.
+
+\subsection{Soil Health as the Keystone Endpoint for Environmental Quality}
+
+Soil-health, defined as the soil's sustained ability to function as a vital living ecosystem, forms the cornerstone of agroecosystem resilience and environmental quality. Unlike static assessments of soil quality, soil-health represents a comprehensive, dynamic state emerging from interactions among physical, chemical, and biological attributes. Critical physical measures including aggregate stability, bulk density, and water infiltration rates directly control hydrological partitioning between surface runoff and subsurface percolation, consequently regulating erosion and solute movement.
+
+Chemical parameters such as soil organic matter (SOM), pH, and cation-exchange capacity (CEC) govern nutrient retention and bioavailability. Biological indicators like microbial biomass, respiration rates, and enzyme activities propel nutrient cycling, organic matter decomposition, and suppression of soilborne diseases. A standardized set of integrated physical, chemical, and biological metrics has been recommended as a minimum suite for evaluating these multifaceted soil functions throughout North America \citep{117}.
+
+From a functional perspective, healthy soils operate as active biogeochemical filters and buffers that attenuate pollutant transfers and strengthen resistance to climate-induced stresses. For instance, well-developed soil structure coupled with substantial organic matter content enhances water infiltration and retention capacity, thereby reducing surface runoff, sediment transport, and associated phosphorus and pesticide losses. Intensified microbial processes can immobilize surplus nitrogen, synchronize nutrient availability with crop requirements, and diminish nitrate leaching to groundwater systems. Recent methodological advances demonstrate that integrated management approaches can simultaneously enhance resource allocation efficiency and reduce system vulnerability under uncertain conditions \citep{5}.
+
+Conversely, agricultural systems treating soil merely as an inert growth medium frequently experience degradation of these essential functions, resulting in compaction, nutrient dysregulation, and diminished buffering capacity against drought or extreme precipitation events. Principles of agricultural sustainability emphasize that preserving soil-health necessitates transitioning from input-intensive methods toward practices that maintain the ecological processes supporting long-term productivity \citep{115}. Consequently, elevating soil-health from a secondary consideration to a central management objective is imperative for developing agricultural systems that maintain productivity while safeguarding environmental quality.
+
+\subsection{Decision Support via FPW Optimization and Precision Agriculture: Promise and Current Limitations}
+
+Optimization frameworks and precision-agriculture coordinate applications at finer spatial and temporal resolutions, potentially reducing input waste and aligning applications with crop demand \citep{23,100}.
+
+Advances in sensing technologies, geospatial analytics, and variable-rate application systems now support data-driven decision making through mathematical programming, metaheuristic algorithms, and machine-learning controllers that specify optimal placement \citep{105,106}.
+
+By explicitly formulating trade-offs among yield, economic cost, and environmental outcomes through multi-objective optimization, these tools reveal efficient frontiers and guide site-specific management that protects water and soil resources while maintaining farm profitability \citep{23,107}.
+
+Yet most FPW optimization models prioritize yield or cost objectives and treat environmental quality, especially soil-health, through side constraints or simplified proxies rather than considering them as primary objectives linked to fate-transport dynamics and biogeochemical processes \citep{28,11}.
+
+Soil-health indicators (aggregate stability, infiltration capacity, SOM, CEC, microbial activity) are rarely integrated as explicit optimization objectives \citep{117}.
+Hydrologic processes and biogeochemical reaction pathways (sorption-desorption, nitrification-denitrification, pesticide degradation) are frequently oversimplified or parameterized as static values independent of management decisions \citep{111}.
+
+This decoupling increases the risk that nominally optimal strategies redistribute contaminants spatially or temporally without achieving net load reductions.
+
+Model validation typically depends on simulated outputs or surrogate yield indicators rather than direct measurements of water quality, soil-health, or actual harvest data \citep{23,37,72}.
+Uncertainty quantification and cross-scale integration remain insufficient, limiting the generalizability of proposed solutions \citep{9,16,17,18}.
+Decision-support frameworks should incorporate process-based soil-health parameters and empirically validated water-quality endpoints as core objectives in multi-objective optimization, with field-based confirmation essential to sustainability claims \citep{115,117}.
+
+\subsection{Central Question and Thesis of This Review}
+
+This background prompts a critical question: Do current optimization models for agricultural resource allocation genuinely advance environmental quality-particularly soil-health-or do they relegate it to a secondary constraint? This review posit that notwithstanding their increasing algorithmic complexity, the existing literature exhibits a persistent oversight regarding the mechanistic fate-transport processes and holistic soil-health metrics that underpin long-term agroecosystem sustainability \citep{109,111,117}.
+
+Such a gap poses a substantial risk: management strategies may appear optimal under narrow economic criteria while inadvertently accelerating soil degradation and elevating pollutant burdens \citep{112,116}. Consequently, we suggest a thorough integration of models that explicitly treat soil-health indicators and water-quality improvements not merely as constraints to satisfy, but as primary optimization objectives \citep{113,115}.
+
+\subsection{Scope of the Corpus and Analytical Lens}
+The corpus was compiled through systematic searches in Google Scholar and Semantic Scholar between November 2024 and February 2025. Nine Boolean queries were constructed to capture pairwise combinations of three methodological approaches - mathematical programming, machine learning, and metaheuristics - with three resource categories: fertilizers, pesticides, and water . Following DOI-based deduplication, 543 unique records underwent screening, yielding 89 studies that met the inclusion criterion of explicitly optimizing at least one FPW resource within agricultural production systems.
+
+\subsection{Contributions: Diagnosing Gaps and Reframing Objectives Toward Soil Health}
+
+This review delivers a critical assessment of the FPW optimization literature from an environmental quality perspective, advancing three key contributions for both researchers and practitioners \citep{115}. First, it systematically identifies where contemporary models overlook process-level environmental outcomes, exposing a substantial gap in incorporating direct soil-health metrics, particularly biological indicators \citep{117}.
+
+Second, it connects model design choices to their environmental ramifications, demonstrating how decisions regarding uncertainty treatment or objective function specification can either reduce or amplify pollutant emissions from agricultural systems \citep{103,111}.
+
+Finally, it presents a research agenda focused on a more comprehensive view of sustainable agriculture: transcending regarding environmental quality as a constraint to incorporating model-ready soil-health indices and process-based outcomes as main optimization objectives, thereby harmonizing decision-support tools with the long-term goal of building resilient, sustainable agricultural systems. \citep{117}
+
+\subsection{Implications for Management and Policy-Relevant Environmental Quality Outcomes}
+Process-oriented FPW optimization frameworks that incorporate soil-health metrics alongside water quality targets provide actionable strategies for adjusting nutrient and pesticide applications and irrigation scheduling to curtail nitrate leaching, dissolved reactive phosphorus losses, pesticide residues, and salinity risks while maintaining crop productivity \citep{111}.
+
+When validated against measured data, such models enable targeted best management practices, watershed-scale load reduction efforts, and incentive schemes that emphasize outcome-based benchmarks rather than prescriptive input limits. Our results also reveal inherent trade-offs including those between water conservation and salinity management or between yield stability and nutrient leaching, that help decision-makers establish priorities and direct resources toward locations where contaminant reductions are most substantial \citep{115}. Treating soil-health as a primary objective connects farm-level interventions to long-term ecological benefits and establishes a coherent basis for adaptive management and policy evaluation.
+
+\subsection{Literature Review}
+
+
+Research on optimization for on-farm resource allocation has clear value for environmental quality: by making input use more efficient, these models can reduce nutrient losses to waters, limit pesticide transport, and temper groundwater depletion while maintaining economic viability \citep{23}. For JEQ's audience, the key question is not which algorithm converges fastest, but how well optimization frameworks translate into measurable improvements in soil and water quality, air emissions, and related compliance or risk outcomes.
+
+Accordingly, we foreground environmental endpoints (e.g., nitrate and phosphorus in surface and ground waters, pesticide fate, salinity, water use and depletion, and GHG-relevant emissions) and the credibility of the pathways by which models claim to affect them. This emphasis aligns with JEQ's scope on anthropogenic impacts to environmental quality in agricultural systems and the journal's author-year style conventions.
+
+Surveyed strands of the literature often catalogue techniques (PSO, ML/DL, MP, MH) across irrigation, fertilization, and pest management, but comparatively fewer papers close the loop from optimized decisions to observed environmental outcomes. Water-focused reviews show strong activity in hydrologic prediction, irrigation scheduling, and conjunctive use planning \citep{9,13,14,15,16,18}, yet they rarely report validation against field or watershed measurements of water quality or depletion.
+
+Fertilizer work concentrates on recommendation systems and variable-rate execution rather than optimization under explicit environmental constraints \citep{10,12}.
+
+Pest management surveys highlight detection/forecasting and IoT integration but generally stop short of decision optimization linked to pesticide fate endpoints \citep{11}.
+
+Studies that integrate multiple inputs (e.g., land-labor-fertilizer or water-fertilizer) demonstrate trade-offs among profit and environmental indicators, offering a template for multi-objective practice \citep{10,17}.
+
+Taken together, the gap-and our survey's contribution-is an integrated view of FPW optimization that prioritizes (i) environmental endpoints and monitoring-grounded validation, (ii) uncertainty treatment relevant to regulatory and stewardship decisions, and (iii) the generalizability of models across regions, data regimes, and cropping systems.
+
+We therefore catalogue where FPW are optimized jointly or in combination, note when environmental constraints or objectives are explicit, and highlight when studies validate with real-world measurements versus simulations. Framed this way, optimization becomes a decision architecture for targeting BMPs, anticipating groundwater or surface-water compliance risk, and quantifying environmental co-benefits or trade-offs-an orientation consistent with JEQ's mission to advance environmental quality in agricultural landscapes.
+
+\section{Methods}
+
+\subsection{Article type, aim, and scope}
+
+We performed a \emph{scoping review and evidence mapping} to examine optimization approaches for FPW management through an explicit \emph{environmental-quality} perspective. This methodological approach aims to identify research patterns, knowledge gaps, and methodological trends rather than conducting exhaustive literature retrieval or quantitative meta-analysis. The analytical framework emphasizes soil-health indicators (including physical, chemical, and biological parameters) and fate-transport endpoints as primary synthesis targets.
+
+Our analysis encompasses decision and optimization studies where FPW application rates, timing, spatial distribution, or logistical aspects serve as control variables across multiple scales, including plot, field, farm, watershed, and regional levels.
+
+Eligible methodological approaches comprise mathematical programming, metaheuristic algorithms, machine learning techniques, empirical methods, and hybrid frameworks. We include studies that explicitly report, constrain, or optimize environmental endpoints related to ecological quality, particularly soil and water quality parameters and associated atmospheric exchanges. Excluded from consideration are monitoring or prediction studies without decision variables, hardware/control designs lacking environmental fate linkages, algorithmic benchmarks focusing solely on yield/cost/time optimization, and supply-chain investigations unless they directly address FPW allocation at the production site \citep{103,11}.
+
+This review focuses on evidence mapping and methodological characterization rather than establishing causal relationships or computing pooled effect sizes. It synthesizes evidence coverage, methodological selections, and effect directionality where comparable. Complete search strategies, data extraction templates, and processed datasets with corresponding code are accessible through the repository \citep{repo}.
+
+\paragraph{Review questions}
+\begin{enumerate}
+ \item To what degree do optimization studies addressing FPW inputs \emph{model, measure, or optimize} indicators of soil-health alongside fate and transport endpoints, and are these environmental factors treated as \emph{objectives} or as \emph{constraints and proxies}?
+
+ \item How does the balance between formulating environmental endpoints as objectives compared to constraints differ across resource types and methodological families (mathematical programming/metaheuristics/machine learning), and what is the distribution of this pattern across decision scales?
+
+ \item What are the major gaps and potential biases (organized by crop type, geographic region, decision scale, process representation, and data or validation practices) that constrain environmental relevance and limit transferability to diverse agricultural contexts?
+\end{enumerate}
+
+\subsection{Coverage statement and reporting elements}
+
+Consistent with common practice for scoping reviews focused on evidence mapping rather than effect-size synthesis, no protocol was registered in advance. However, we adhered to the Preferred Reporting Items for Systematic reviews and Meta-Analyses extension for Scoping Reviews reporting standards to ensure transparent documentation of our methods. This choice reflects the exploratory nature of scoping reviews, which prioritize breadth of coverage and gap identification over exhaustive retrieval or quantitative synthesis \ref{fig:prisma}.
+
+
+\begin{figure}[ht]
+ \centering
+ \begin{tikzpicture}[
+ node distance=8mm and 10mm,
+ box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum width=54mm, minimum height=10mm},
+ smallbox/.style={draw, rounded corners, align=left, inner sep=4pt, minimum width=64mm},
+ arr/.style={-{Latex[length=3mm]}, thick}
+ ]
+ \node[align=center, font=\large\bfseries, yshift=6mm] (title)
+ {PRISMA 2020 Flow Diagram\\ \normalsize Literature Search: Nov 2024 - Feb 2025};
+ \node[box, below=8mm of title] (idA) {Identification\\[1mm]
+ \footnotesize Databases: Google Scholar, Semantic Scholar};
+ \node[box, below=of idA] (records) {Records identified: 900\\
+ \footnotesize GS: 450\quad SS: 450};
+ \node[box, below=of records] (dedup) {Duplicates removed: 357\\
+ Records after duplicates removed: 543\\
+ \footnotesize Dedup method: DOI match (if same DOI, keep one)};
+ \node[box, below=of dedup] (screen) {Records screened (title/abstract): 543};
+ \node[smallbox, right=22mm of screen, align=left, text width=65mm] (excluded1) {Records excluded (screening):\\
+ Not FPW optimization: 354\\
+ No Environmental Endpoint: 49};
+ \node[smallbox, below=of screen, align=left] (sought) {Reports sought for retrieval: 140};
+ \node[smallbox, below=of sought, align=left] (notret) {Reports not retrieved: 4};
+ \node[smallbox, below=of notret, align=left] (assess) {Reports assessed for eligibility (full text): 136};
+ \node[smallbox, right=22mm of assess, align=left, text width=65mm] (excluded2) {Reports excluded (full text):\\
+ Not FPW optimization: 39\\
+ No Environmental Endpoint: 8};
+ \node[box, below=16mm of assess] (included) {Studies included in qualitative synthesis: 89};
+ \draw[arr] (idA) -- (records);
+ \draw[arr] (records) -- (dedup);
+ \draw[arr] (dedup) -- (screen);
+ \draw[arr] (screen) -- (sought);
+ \draw[arr] (sought) -- (notret);
+ \draw[arr] (notret) -- (assess);
+ \draw[arr] (assess) -- (included);
+ \draw[arr] (screen.east) -- ++(8mm,0) |- (excluded1.west);
+ \draw[arr] (assess.east) -- ++(8mm,0) |- (excluded2.west);
+ \end{tikzpicture}
+ \caption{PRISMA-2020 flow diagram for database searching (\dbs) over \daterange. Deduplication was DOI-based (records with identical DOIs were merged, keeping one). No citation-chasing or other sources were used.}
+ \label{fig:prisma}
+\end{figure}
+
+
+\subsection{Information sources and time window}
+Two scholarly search platforms-\emph{Google Scholar} and \emph{Semantic Scholar}-were queried using predefined Boolean search strings \citep{19}. All searches were conducted between November, 2024 and February, 2025; results were exported immediately to preserve ranking order and metadata, facilitating subsequent deduplication and screening.
+
+An \emph{English-language} filter was imposed during the screening phase. Discipline-specific bibliographic databases were not included in this scoping review. This choice reflects resource limitations and the review's mapping orientation rather than an exhaustive retrieval strategy, and is acknowledged as a potential source of selection bias in the limitations and assumptions section.
+
+\subsection{Search strategy (environment-first Boolean design)}
+
+To prioritize environmental outcomes, our Boolean search strings were structured around three conceptual pillars, combined using \texttt{AND}/\texttt{OR} operators to capture their intersection:
+
+\begin{enumerate}
+ \item \textbf{Define three approach clusters.}
+ \begin{itemize}
+ \item \textbf{MP (Mathematical Programming):} ''mathematical programming'', ``mixed-integer programming'', ``dynamic programming'', ``stochastic programming''.
+ \item \textbf{ML (Machine Learning):} ``machine learning'', ``reinforcement learning'', ``Bayesian optimization''.
+ \item \textbf{MH (Metaheuristics):} ``genetic algorithms'', ``ant colony optimization'', ``heuristics''.
+ \end{itemize}
+
+ \item \textbf{Define three resource vocabularies.}
+ \begin{itemize}
+ \item \textbf{Fertilizers (F):} ``fertilizer*'', ``nitrogen'', ``phosphorus'', ``potassium''.
+ \item \textbf{Pesticides (P):} ``pesticide*'', ``herbicide*'', ``insecticide*''.
+ \item \textbf{Water (W):} ``water'', ``irrigation'', ``groundwater''.
+ \end{itemize}
+
+ \item \textbf{Target multi-resource literature by pairing resource vocabularies.}
+ \begin{itemize}
+ \item Concatenate term lists for each pair to form an OR-set:
+ \[
+ (F{+}W),\quad (P{+}W),\quad (F{+}P).
+ \]
+ \end{itemize}
+
+ \item \textbf{Assemble Boolean pattern.} For every \emph{approach cluster} and every \emph{resource pair}, build:
+ \[
+ (\texttt{approach\_OR\_list})\ \texttt{AND}\ (\texttt{resource\_pair\_OR\_list})\ \texttt{AND}\ \texttt{agriculture}.
+ \]
+
+ \item \textbf{Take the Cartesian product.} Use all $3$ approaches $\times$ all $3$ resource pairs $= 9$ queries. The approach order is MP, ML, MH; the resource-pair order is $F{+}W$, $P{+}W$, $F{+}P$.
+\end{enumerate}
+
+
+\subsection{Eligibility criteria}
+
+
+We retained studies that
+\begin{enumerate}
+	\item formulate and \emph{solve} an optimization (or policy search in the case of reinforcement learning) problem in which FPW decisions at the \emph{plot/field/farm/watershed/region/national} scales are control variables (e.g., application \emph{rates}, \emph{timing}/scheduling, \emph{placement}/spatial allocation, mix/selection, or application \emph{logistics}/routing).
+	
+	\item \emph{report, constrain, or explicitly target} at least one environmental endpoint relevant to environmental quality of agro-ecosystems. 
+\end{enumerate}
+
+
+\begin{enumerate}
+ \item \textbf{Inclusion criteria}
+ \begin{enumerate}
+ \item The study was published in English.
+ \item \emph{FPW resource coverage:} Addresses at least one of the FPW resources as a managed resource.
+ \item \emph{Allocation optimization focus:} Formulates or applies an optimization/algorithmic decision framework in which FPW allocation is an explicit decision variable (e.g., objective function and constraints specified).
+ \end{enumerate}
+
+ \item \textbf{Exclusion criteria}
+ \begin{enumerate}
+ \item Papers focused solely on supply chain optimization for fertilizers, without emphasis on FPW resource allocation.
+ \item Papers focused solely on optimization of resources outside FPW (e.g., energy, land, or labour) without FPW allocation.
+ \end{enumerate}
+\end{enumerate}
+
+This search strategy was specifically designed to identify studies that explicitly connected algorithmic decision-making with environmental endpoints. The complete database-specific search queries are documented in the accompanying code repository \cite{500}.
+
+\subsection{Deduplication and study selection}
+
+The initial search yielded 900 records (450 per database), which were filtered through a systematic multi-stage process illustrated in a PRISMA-style flowchart.
+
+Duplicates were first eliminated using DOIs and manual verification of titles and authors, resulting in 292 records from Google Scholar and 277 from Semantic Scholar. After combining and de-duplicating again, 543 unique articles advanced to screening.
+
+Two independent reviewers then examined all 543 titles and abstracts against the inclusion criteria, resolving conflicts through discussion. This stage removed 454 articles that were out of scope-including studies focused solely on supply-chain optimization, those missing relevant decision variables, or those without environmental outcome data.
+
+The full texts of 89 articles were then retrieved and assessed for eligibility. All 89 satisfied the inclusion criteria and proceeded to data extraction and analysis.
+
+\subsection{Data extraction and coding}
+
+A predefined \emph{codebook} was employed to systematically extract environmental, methodological, and contextual variables. Two researchers first piloted the \emph{codebook} on 10 randomly selected studies, refined the variable definitions, and then coded the entire corpus with 15\% dual-coding to ensure consistency; any coding discrepancies were resolved through consensus.
+
+
+\textbf{Optimization and model design (\texttt{opt\_*}).}
+\begin{itemize}
+ \item \texttt{opt\_optimization\_method}: The named algorithm used in each paper, kept verbatim (e.g., CSFP, FCSMMNLP, BLMOSP, interval QP, ADP/SDP, NSGA-II/III, DRL, surrogate+MINLP, ACO/Firefly hybrids).
+
+ \item \texttt{opt\_technique\_details}: One-two lines on how the model is built/solved (scenario trees, copulas + joint-chance, fuzzy/interval sets, look-ahead ADP, DSSAT/DayCent couplings or surrogates, integer encodings, AHP/TOPSIS; tools like GAMS/LINGO).
+
+ \item \texttt{opt\_objective\_function}: Objectives as stated by authors, single or multi: profit/NPV or yield; cuts to water/energy/fertilizer/pesticide; leaching/GHG/residue reduction; ratio/composite indices (WEF/DEC); vector travel metrics; AHP-weighted composites.
+
+ \item \texttt{opt\_solution\_quality}: How solutions were judged: Pareto fronts + compromise ranking (TOPSIS, hypervolume), benchmark vs. practice, sensitivity/factorial studies, convergence/score summaries, and statistical fit/accuracy (R\textsuperscript{2}, RMSE, likelihood tests).
+
+ \item \texttt{opt\_stochasticity\_handling}: Uncertainty device recorded explicitly: deterministic; stochastic scenarios/Monte Carlo/weather generators; robust; fuzzy/credibility; interval bounds; copula dependence; chance/joint-chance constraints; or historical-data variability only.
+
+ \item \texttt{opt\_validation\_method}: Evidence type and setting: simulation-only; internal field/lab; external/site-season case studies (e.g., Aral Sea, Heihe, Shandong, Jinan, Tarim KID); and/or benchmark baselines (UF practices, myopic policies).
+
+ \item \texttt{opt\_resources\_minimized}: Concrete targets for reduction: irrigation water, nitrogen, phosphorus and potassium (NPK), pesticides, energy/electricity, total cost/tractor hours, path distance/time; plus environmental burdens (nitrate leaching, residues, GHG, ammonia volatilization) and co-benefits (e.g., SOC gains).
+\end{itemize}
+
+\textbf{Environmental endpoints and sustainability (\texttt{sus\_*}).}
+\begin{itemize}
+ \item \texttt{sus\_sustainability\_constraints}: What was actually bounded or enforced: hard caps on water, \(N\)/NPK and land; legal caps (e.g., \(170\,\mathrm{kg}\,[\mathrm{N}]\,\mathrm{ha}^{-1}\)); environmental flows and salt-leaching limits; planetary-boundary style footprint bounds; soft penalties/joint-chance for leaching; intertemporal \(N\) carryover; RL reward penalties; and operational/engineering limits (UAV battery/payload, tank capacity/dosage, PID bounds, discharge/slope/field-dimension ranges, heavy-metal limits for compost).
+
+ \item \texttt{sus\_sustainability\_metrics}: What was measured or aggregated: nitrate leaching, soil \( \mathrm{NO_3^-} \) surplus, ammonia volatilization, \( \mathrm{N_2O} \); irrigation totals/efficiencies (DU, DPR, Ea/Ei/Er) and environmental-flow compliance; GHG/carbon footprint and SOC levels; composite indices (WEF, DEC, LCA single-score, violation risk); and operational proxies (pesticide residue rate, travel time/distance/energy).
+
+ \item \texttt{sus\_data\_type\_source}: Where it came from: field trials/monitoring sites and farmer surveys; official statistics/yearbooks; remote sensing/\(3\)S (RS/GIS/GPS); simulator or bench/simulation outputs (DSSAT, DayCent, Century; robotic/UAV and controller benches).
+
+ \item \texttt{sus\_data\_limitations}: Typical caveats: narrow spatial/temporal scope or single-season data; small samples and measurement noise; survey/aggregation bias; fixed literature parameters; omission of flows (e.g., groundwater); deterministic/simplified simulations; greenhouse/pilot settings with limited generalizability.
+
+ \item \texttt{sus\_soil\_health\_focus}: Coding used in practice-\{Not addressed; Indirect/proxy; Explicit\}. Most are indirect (leaching, nutrient balances, SOC as constraint); explicit tracking appears with SOC trajectories or soil nitrate states; hydroponic/aquaponic studies replace soil metrics with solution-quality (pH, EC, ions).
+
+ \item \texttt{sus\_productivity\_environmental\_tradeoffs}: How tensions were shown: Pareto fronts or scenarios where higher yields/profits require more water/\(N\) and raise leaching/GHG; DEC/footprint bounds cut chemicals at economic cost; food-demand targets compete with ecological/hydropower flows; precision routing/control lowers residues/energy while preserving treatment; some cases maintain yield with large fertilizer cuts.
+\end{itemize}
+
+
+\textbf{Study context and scale (\texttt{ctx\_*}).}
+We store four fields from each paper (no harmonization at extraction time):
+
+\begin{itemize}
+ \item \texttt{ctx\_geographical\_region}: Authors' own location description (admin unit, basin, coordinates, or "not specified"); hypothetical setups are labeled as such (e.g., \emph{Shandong Province, China; Aral Sea basin; Wildcat Creek Watershed; Isfahan province}).
+
+ \item \texttt{ctx\_scale\_application}: Study scale as written, with qualifiers preserved (e.g., \emph{field/farm, irrigation district, watershed, regional/basin, city, national, greenhouse/lab}; "5-acre subsurface drip field," "county-level," etc.).
+
+ \item \texttt{ctx\_crops\_tested}: Crops named by the authors, recorded as listed (multi-crop lists kept; e.g., wheat (\textit{Triticum aestivum L.}, rice (\textit{Oryza sativa L.}), maize/corn (\textit{Zea mays L.}), soybean (\textit{Glycine max (L.) Merr.}), etc...).
+
+ \item \texttt{ctx\_main\_barrier\_challenge}: One-two sentence summary of the primary author-stated barrier (e.g., \emph{compound uncertainties, computational/curse-of-dimensionality, data sparsity/limits, adoption/institutional constraints}; specific mentions like \emph{copula dependence, MINLP convergence, limited extension capacity} are kept).
+\end{itemize}
+
+
+
+ \textbf{Bibliographic and reproducibility (\texttt{bib\_*}).}
+ \begin{itemize}
+ \item \texttt{bib\_journal}, \texttt{bib\_doi}, \texttt{bib\_year}, \texttt{bib\_publication\_type}; access flags \texttt{bib\_open\_access}, \texttt{bib\_supplementary\_materials}, and any code/data availability statements (when present) as a reproducibility proxy; citations count captured when indexed.
+ \end{itemize}
+
+
+To make the corpus analyzable against our review questions, we transformed the free-text extractions into a compact, rule-based taxonomy that bins heterogeneous terms into harmonized classes suitable for counts, plots, and cross-tabs. The same consolidation is applied to environmental outcomes (pressures, endpoints, and soil-health indicators) and decision scales. In Almost all dimensions of classification allowed multi-label for any given article. This taxonomy, defined \textit{a priori} in the codebook and applied deterministically, reduces synonymy and sparsity, improves comparability across studies, and prevents overfitting to idiosyncratic author phrasing, while preserving traceability to raw extractions (all original terms are retained in the dataset for audit). A summary can be found in Table \ref{tab:values}.
+
+
+\begin{table}[htbp]
+ \centering
+ \caption{Observed values and interpretation across classification dimensions}
+ \label{tab:values}
+ \small
+ \begin{tabular}{@{}lp{12cm}@{}}
+ \toprule
+ \textbf{Dimension} & \textbf{Observed values and interpretation} \\
+ \midrule
+ Scale & \emph{Regional} (most common; sub-national watersheds, provinces), \emph{plot/farm} (field-level), \emph{national} (country-wide), \emph{municipal} (city/district; rare). \\
+ \addlinespace
+ Uncertainty handling & \emph{Deterministic/no explicit handling}, \emph{scenario-based/data-driven variability}, \emph{stochastic programming}, \emph{interval/fuzzy/imprecise parameter modeling}, \emph{robust optimization}, \emph{metaheuristic/algorithmic stochasticity}, \emph{hybrid approaches}. \\
+ \addlinespace
+ Environmental endpoints & \emph{Water use \& depletion} (most frequent), \emph{nitrogen in waters} (leaching, runoff; very common), \emph{GHG \& reactive-N air emissions} , \emph{phosphorus \& sediment to surface waters}, \emph{agrochemicals \& other contaminants} (pesticides, heavy metals), \emph{soil-health \& carbon stocks}, \emph{salinity \& general water chemistry}. \\
+ \addlinespace
+ Validation approach & \emph{Real-world case study} (actual systems with real data), \emph{simulation-based validation} , \emph{experimental/field trial}, \emph{comparative model benchmark} (against other models/literature), \emph{statistical/metric-based}, \emph{algorithmic/computational test} (convergence, sensitivity). \\
+ \addlinespace
+ Soil-health consideration & \emph{Not addressed}, \emph{indirect} (inferred from inputs without explicit soil metrics; common), \emph{chemical focus} (nutrients, pH, CEC; most common when explicit), \emph{physical focus} (structure, bulk density, WHC), \emph{biological focus} (microbial biomass/activity), \emph{comprehensive}. \\
+ \addlinespace
+ Crops & \emph{Grain} (wheat, maize, rice; dominates), \emph{industrial crop} (cotton \textit{Gossypium hirsutum L.}, sugarcane \textit{Saccharum officinarum L.}, oilseeds), \emph{vegetable}, \emph{fruit}, \emph{root/tuber} (potato \textit{Solanum tuberosum L.}, cassava \textit{Manihot esculenta Crantz}), \emph{legume} (soybean, pulses), \emph{feed crop} (alfalfa \textit{Medicago sativa L.}, forage), \emph{other} (specialty crops), empty list (no specific crops or crop-agnostic). \\
+ \addlinespace
+ Region & \textit{Specific country} or \textit{multi-country}. \\
+ \addlinespace
+ Objectives & \emph{Economic benefits} (profit, revenue maximization), \emph{economic costs} (production costs minimization), \emph{environmental benefits} (ecosystem services maximization), \emph{environmental costs} (pollution, depletion minimization). \\
+ \addlinespace
+ Resources & \emph{Water usage} (irrigation; very common), \emph{fertilizer inputs} (N, P, K; very common), \emph{pesticide usage}, \emph{energy consumption} (fuel, electricity), \emph{land use} (cropland allocation), \emph{operational costs} (labor, machinery). \\
+ \addlinespace
+ Optimization method & \emph{Mathematical programming} (LP, NLP, MILP, dynamic programming; dominates), \emph{machine learning} (neural networks, random forests, reinforcement learning), \emph{metaheuristics} (genetic algorithms, particle swarm), \emph{empirical} (rule-based, statistical regression). \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+
+
+\subsubsection{Environmental endpoints and soil-health indicators}
+
+We classified environmental outcomes using a hierarchical framework distinguishing between (i) \textbf{system pressures}, (ii) \textbf{environmental endpoints}, and (iii) \textbf{soil-health indicators}. This approach separates management inputs and resource consumption from their resulting environmental fluxes or changes in soil state. For each study, outcomes were coded as an \emph{objective}, a \emph{constraint}, or a \emph{reported metric}. We further categorized their derivation as \emph{measured}, \emph{process-modelled} (e.g., HYDRUS, SWAT, DNDC), or \emph{empirical/statistical}. When direct measurements of endpoints were unavailable, we flagged the use of pressures (e.g., nitrogen surplus, carbon footprint) as \emph{proxies}.
+
+\paragraph{System pressures and resource-use proxies.}
+These represent management inputs, resource consumption levels, or composite indices that were frequently the direct target of optimization. Key examples from our sample include:
+(i) resource inputs like water application volume, nutrient rates, and pesticide use;
+(ii) energy consumption; and
+(iii) composite indices such as carbon footprint, water-energy-food (WEF) nexus scores, and other life-cycle assessment (LCA) factors.
+
+\paragraph{Environmental endpoints.}
+These are measurable environmental outcomes, representing fluxes to the environment or changes in environmental stocks. Common endpoints included:
+(i) nutrient losses, primarily nitrate leaching and phosphorus (P) loss in runoff;
+(ii) soil erosion and sediment export;
+(iii) greenhouse gas fluxes;
+(iv) pesticide fate and transport risk; and
+(v) changes in water quality, such as soil salinity and sodicity (SAR).
+
+\paragraph{Soil-health indicators.}
+These metrics describe the state or capacity of the soil itself, which we grouped into three categories.
+\textbf{Physical:} aggregate stability, bulk density, infiltration rate, and available water capacity.
+\textbf{Chemical:} SOC, pH, CEC, and nutrient stocks or balances.
+\textbf{Biological:} microbial biomass and activity, soil respiration, and potential nitrogen mineralisation (PMN).
+For visual summaries, we harmonised units to SI where feasible for plotting only; no effect-size pooling was performed.
+
+
+
+\subsection{Appraisal stance}
+Consistent with a scoping-review objective, we did not apply a formal risk-of-bias tool. Instead, we recorded descriptive rigour descriptors per study: (i) \emph{validation evidence} (measured data vs.\ simulations; internal/external validation), (ii) \emph{environmental specificity} (endpoints as objectives vs.\ constraints vs.\ proxies), (iii) \emph{uncertainty handling} (scenario design, chance constraints, CVaR, robustness), and (iv) \emph{reproducibility} (code/data availability, parameter transparency). These descriptors are summarised as counts and proportions.
+
+\subsection{Limitations and assumptions}
+This scoping review is non-exhaustive and limited to Google Scholar and Semantic Scholar searches and English-language publications. Selection and publication biases may persist, as may algorithm-novelty and regional biases. 
+
+ \section{Results}
+
+ \subsection{How Sustainability is modeled across FPW Optimization Literature}
+ \label{subsec:sustainability-modeled}
+Across the screened corpus (\emph{N}=89; multi-label objectives), \emph{economic} targets dominate the objective labels: 77 are economic (benefits or costs) versus 43 environmental (benefits or costs) (Figure~\ref{fig:fpw-value-counts}). In the resource dimension, the most frequently modeled categories are \emph{water usage} 60 and \emph{fertilizer inputs} 45, with fewer tags for \emph{operational costs} 36 and \emph{pesticide usage} 14. Some resources such as \emph{energy consumption}, \emph{land use}, are under-represented as expected since we did not search for them in our queries, but the fact that they do show up in FPW optimization literature means that they are considered important by stake-holders (Figure~\ref{fig:fpw-value-counts}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figure_2.jpeg}
+\caption{\textbf{Distributions of coded attributes in the FPW optimization corpus.} Panels show objectives, split as economic vs. environmental \emph{benefits/costs}; treatment of soil-health (indirect, chemical, physical, biological, comprehensive, or not addressed); crop groups (grain, industrial, vegetable, fruit, legume, root/tuber, feed, other); and resources optimized for (water usage, fertilizer inputs, operational costs, pesticide usage, energy consumption, land use). Percentages are calculated with respect to number of papers, not total number of labels. This classification is multi-label, so counts may be greater than 89 and percentages maybe sum up to more than 100\%.}
+\label{fig:fpw-value-counts}
+ \end{figure}
+
+Water and nutrient/chemical aspects dominate sustainability treatment, but primarily via resource-use bounds rather than fate-transport targets. Accordingly, many "environment-aware" solutions arise from tightening input caps around profit/yield objectives, not from directly minimizing pollutant loads or improving soil function. This modeling choice helps contain overuse but can shift impacts across time/space (e.g., reduced runoff with higher percolation-driven leaching) when hydrologic and biogeochemical pathways are only indirectly represented.
+
+The field remains \emph{constraint-heavy and objective-light}: explicit optimization of process outcomes is the exception, not the norm. The next subsection quantifies the resulting \emph{soil-health gap}-i.e., the sparse use of physical-chemical-biological soil indicators as decision targets-despite their centrality to long-term water-soil quality.
+
+\subsection{The soil-health gap: coverage and operationalization of physical-chemical-biological metrics}
+ \label{subsec:soil-health-gap}
+
+Our analysis indicates a clear methodological bias. Mathematical-programming studies disproportionately either \emph{do not address} soil-health (20) or handle it \emph{indirectly} (23). Data-driven and heuristic approaches shift attention toward operationalizable proxies-chiefly \emph{chemical} metrics (ML 14; MH 15) and some \emph{physical} metrics (ML 10; MH 7)-but still rarely elevate soil-health to an explicit optimization target. \emph{Biological} metrics remain largely absent ($\leq$2 per paradigm), and truly \emph{comprehensive} soil-health treatments are essentially missing (one instance total) (Figure~\ref{fig:soil-optimization}).
+
+ \begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figure_3.jpeg}
+ \caption{Alignment between soil-health treatment and optimization paradigm. Classical mathematical programming most often omits or only indirectly treats soil-health (\emph{Not addressed}: 20; \emph{Indirect}: 23), whereas machine learning and metaheuristics concentrate on measurable proxies-mainly chemical metrics (ML: 14; MH: 15) and, to a lesser extent, physical metrics (ML: 10; MH: 7). Empirical-only studies are sparse ( $\leq$ 4 in any cell). Explicit biological focus is rare across all paradigms ($\leq$ 2 per column), and comprehensive treatments appear only once (Mathematical programming: 1). Percentages here are with respect to the total number of label pairs, rounded to 1 decimal place.} \label{fig:soil-optimization}
+ \end{figure}
+
+As quantified in Figure~\ref{fig:fpw-value-counts}, a majority of studies either do not address soil-health or consider it only indirectly. Explicit engagement is less common overall, with chemical-metric, physical-metric, biological-metric, and comprehensive treatments together comprising. Even when soil-health is explicitly considered, the treatment is often narrow, taking into account a single dimension.
+
+\begin{itemize}
+ \item There is a clear preference for chemical indicators, typically incorporating SOC, pH, and macronutrients as constraints or reported outputs-often because such data are widely available and directly connect to fertilizer recommendation models.
+
+ \item Physical metrics such as aggregate stability, bulk density, or infiltration capacity remain less common, and genuinely comprehensive assessments that combine multiple dimensions are almost absent. This omission is critical, because physical properties strongly govern fate-transport pathways (runoff, erosion, solute leaching).
+
+ \item Most striking is the almost universal omission of biological soil-health metrics. We found no optimization models that explicitly targeted or constrained indicators of soil life, such as microbial biomass, enzyme activity, or potential nitrogen mineralization. These biological drivers are fundamental to nutrient cycling, soil structure formation, and therefore the long-term resilience of agroecosystems.
+ \end{itemize}
+
+This soil-health gap suggests that many documented optimization frameworks may not adequately account for the long-term degradation of the soil resource. By prioritizing input efficiency or short-term economic returns without accounting for the underlying physical and biological functions of soil, these models could potentially practices that in fact make agriculture unsustainable in the long term as well as risk increasing deforestation. The lack of process-based soil-health objectives represents a critical disconnect between algorithmic decision support and the foundational goal of maintaining environmental quality.
+
+ \subsection{Method themes with environmental consequence}
+ \label{subsec:method-themes}
+ The corpus exhibits a clear division of labor between method families and the FPW resource targeted (Figure~\ref{fig:approach-resource}). Problems centered on \emph{water use} are predominantly formulated as mathematical programming (MP) models (41 of 65 water-approach links; \textbf{63.1\%}), consistent with their reliance on conservation laws, allocation/network structure, and hydrologic/process constraints that embed fate-transport realism (e.g., mass balance, salinity budgets, percolation/runoff partitioning).
+
+
+By contrast, \emph{fertilizer} and \emph{pesticide} allocation are more often tackled with data-driven \emph{machine learning} (ML) and \emph{metaheuristics} (MH): for fertilizer, ML+MH account for \textbf{66.0\%} of links (32.0\% and 34.0\%, respectively), while MP contributes 28.0\%; for pesticides, MP (50.0\%) and MH (31.2\%) dominate, with ML used less frequently (18.8\%).
+
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figure_4.jpeg}
+\caption{Targets of optimization by method family. Water use dominates, especially under mathematical programming: 41 studies (20.8\%) vs. machine learning 12 (6.1\%), metaheuristics 11 (5.6\%), and empirical 1 (0.5\%). Fertilizer inputs are broadly represented and peak in ML and metaheuristics at 18 each (9.1\%); mathematical programming contributes 14 (7.1\%). Operational cost optimization is led by mathematical programming with 17 (8.6\%), followed by ML 11 (5.6\%) and metaheuristics 9 (4.6\%). Land-use objectives appear only in mathematical programming (9; 4.6\%). Energy is secondary (e.g., 6; 3.0\% in both MP and metaheuristics) and is rarely empirical (0\%). Percentages here are with respect to the total number of label pairs, rounded to 1 decimal place.}
+ \label{fig:approach-resource}
+
+ \end{figure}
+
+
+
+These couplings matter for environmental credibility. Water-focused MP studies tend to encode hydrologic and geochemical processes explicitly (water balance, drainage, salinity/EC thresholds, occasional leaching loads), enabling process-tied constraints and, at times, direct fate-transport objectives. In contrast, fertilizer/pesticide studies that lean on ML/MH typically optimize logistics (rates/timing/routing) or decision policies via surrogates, with environmental treatment handled through proxies (input caps, generic "leaching coefficients") rather than objectives linked to validated process models. One of the disadvantages of basing fertilizer and pesticide optimization on such data-driven methods is that such solution-approximation methods introduce suboptimality gaps not present in classical MP models (Figure \ref{fig:endpoints-methods}).
+
+This process-forward vs. model-light/data-heavy imbalance helps explain why explicit soil-health or pollutant-fate objectives remain uncommon outside water optimization.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figure_5.jpeg}
+\caption{Environmental endpoints covered by optimization families. Water use/depletion is the dominant endpoint-mathematical programming 39 (27.9\%), machine learning 10 (7.1\%), metaheuristics 11 (7.9\%), empirical 2 (1.4\%). Nitrogen in waters is a secondary focus (ML 8; 5.7\%, MP 5; 3.6\%, metaheuristics 5; 3.6\%, empirical 3; 2.1\%). Soil-health/carbon stocks appear more in ML (9; 6.4\%) and metaheuristics (8; 5.7\%) than in mathematical programming (2; 1.4\%). GHG/reactive-N air emissions remain comparatively sparse (MP 5; 3.6\%, ML 4; 2.9\%, metaheuristics 3; 2.1\%, empirical 1; 0.7\%). Salinity/general water chemistry is scarcely covered (MP 3; 2.1\%; others $\leq$0.7\%), and phosphorus/sediment endpoints are minimal across all methods (2-2-2-0; each $\approx$1.4\%). Percentages here are with respect to the total number of label pairs, rounded to 1 decimal place.}
+ \label{fig:endpoints-methods}
+\end{figure}
+
+
+ \subsection{Generalizability of environmental claims}
+ \label{subsec:validation}
+ \ The environmental credibility and transferability of findings are significantly limited by pronounced geographical and agronomic biases within the literature. Optimization models are disproportionately developed for and tested in a few specific regions-notably China and Iran-and are overwhelmingly focused on staple grain crops. This narrow focus limits the applicability of the findings and is linked to a reliance on simulated or aggregated governmental data, with a critical shortage of validation against measured, field-scale environmental outcomes.
+
+
+ As illustrated in Figure~\ref{fig:region-crop-bias}, the research landscape is not globally representative. Studies from China and Iran dominate the corpus, frequently addressing large-scale, basin-level water allocation challenges driven by regional water scarcity. This regional concentration is mirrored by a stark crop bias. Grain crops, such as wheat, rice, and maize, are featured in 60 of the 89 studies (67.4\%), reflecting their economic and food security importance but leaving other major agricultural systems like fruit, and diverse vegetable rotations critically under-examined. The applicability of nutrient and water optimization models derived from monoculture grain systems to these other agroecosystems, which have different phenology, root architecture, and pest dynamics, is highly uncertain without specific validation.
+
+
+ \begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figure_6.jpeg}
+\caption{Crop systems by study region. Grain systems dominate the corpus, concentrated in China (27; 15.6\%) and Iran (9; 5.2\%). Vegetable systems are next most concentrated in China (11; 6.4\%) and Iran (9; 5.2\%). We observe strong topical-regional clustering. Percentages here are with respect to the total number of label pairs, rounded to 1 decimal place.}
+ \label{fig:region-crop-bias}
+ \end{figure}
+
+ This contextual bias directly is made worse by issues in data availability and validation practices. The prevalence of regional-scale studies, especially from Asia, often correlates with a reliance on governmental statistics, yearbooks, or synthetic datasets for model inputs and calibration. While these sources enable basin-wide analyses, they typically lack the spatial and temporal resolution required to validate process-based environmental outcomes like nutrient leaching or soil carbon dynamics.
+
+Crucially, there is a pervasive gap between the environmental claims of the models and their empirical validation. Most studies validate their models against economic outputs (e.g., profit, yield) or resource inputs (e.g., total water use) rather than measured environmental endpoints. Direct validation of pollutant loads against field measurements-such as instrumented runoff plots, lysimeter data, or eddy covariance flux towers-is exceedingly rare. Environmental outcomes are more often assumed via proxies (e.g., capping total N application) or simulated with uncalibrated process models than they are measured and verified.
+
+
+\begin{table}[h]
+ \centering
+ \small
+ \begin{tabular}{|p{7cm}|r|p{4cm}|r|}
+ \hline
+ \multicolumn{2}{|c|}{Environmental endpoints} & \multicolumn{2}{c|}{Validation categories} \\
+ \hline
+ Class & n & Class & n \\
+ \hline
+ Water Use \& Depletion & 58(46.8\%)
+ & Real-World Case Study & 54(30.5\%) \\
+ Nitrogen in Waters & 18(14.5\%) & Simulation-Based & 41(23.2\%) \\
+ Soil Health \& Carbon Stocks & 15(12.1\%) & Comparative Model & 33(18.6\%) \\
+ Agrochemicals \& Other Contaminants & 13(10.5\%) & Statistical/Metric & 29(16.4\%) \\
+ GHG \& Reactive-N Air Emissions & 10(8.1\%) & Experimental/Field & 14(7.9\%) \\
+ Phosphorus \& Sediment to Surface Waters & 6(4.8\%) & Algorithmic Test & 6(3.4\%) \\
+ Salinity \& General Water Chemistry & 4(3.2\%) & & \\
+ \hline
+ \multicolumn{2}{|c|}{Uncertainty handling} & \multicolumn{2}{c|}{Scale levels} \\
+ \hline
+ Class & n & Class & n \\
+ \hline
+ Metaheuristic / Algorithmic Stochasticity & 23(25.8\%) & Regional & 45(50.6\%) \\
+ Stochastic Programming & 21(23.6\%) & Plot/Farm & 39(43.8\%) \\
+ Hybrid Approaches & 15(16.9\%) & Municipal & 3(3.4\%) \\
+ Scenario-Based / Data-Driven Variability & 13(14.6\%) & National & 2(2.2\%) \\
+ Deterministic / No Explicit Handling & 10(11.2\%) & & \\
+ Interval / Fuzzy / Imprecise Parameters & 4(4.5\%) & & \\
+ Robust Optimization & 3(3.4\%) & & \\
+ \hline
+ \end{tabular}
+ \caption{\textbf{Overview of classes across four dimensions.}
+ Top left: environmental endpoints coded in the review.
+ Top right: validation categories used by the studies.
+ Bottom left: uncertainty-handling strategies.
+ Bottom right: spatial scale of application.
+ Cells report counts with column percentages in parentheses. Papers can be multi-label within each quadrant (e.g., more than one endpoint or validation type).}
+ \label{tab:overview-4quadrants}
+\end{table}
+
+This contextual bias is linked to a pervasive validation gap, which fundamentally limits the credibility of the models' environmental claims. Our analysis quantifies this gap: direct empirical validation via experimental or field trials is exceptionally rare, appearing in only 14 studies (7.9\%). Instead, the most common approaches involve validation against a "Real-World Case Study" (n=54) or simulation-based benchmarks (n=41). An examination of data sources reveals these case studies predominantly rely on aggregated governmental statistics, regional yearbooks, and farmer surveys, rather than direct, process-level environmental measurements.
+
+The environmental endpoints panel confirms the focus on water-related issues, with Water Use and Depletion being the most frequently addressed category (n=58). Other significant areas include Nitrogen in Waters (n=18) and Soil Health and Carbon Stocks (n=15), quantifying the specific topics that receive the most attention within the literature.
+
+The validation categories panel is particularly revealing: while methods like "Real-World Case Study" (n=54) and "Simulation-Based Validation" (n=41) are common, direct empirical validation through an "Experimental/Field Trial" is notably uncommon (n=14). This low count supports the conclusion that the environmental claims of most optimization models are not rigorously tested against measured, on-the-ground data.
+
+Furthermore, the table shows a near-even split in focus between Regional (n=45) and Plot/Farm (n=39) scales, denoting also a scale of application bias. On the other hand, it indicates that most studies have moved beyond simple deterministic models (n=10) to incorporate more sophisticated methods of uncertainty handling, such as algorithmic stochasticity and stochastic programming. So uncertainty and data paucity, although still a major issue, is handled in a more nuanced and robust ways.
+
+Overall, we see a critical shortcoming. Without robust validation against field-level environmental data, the "optimal" solutions generated by these models lack demonstrated process realism, and their purported environmental benefits remain largely theoretical.
+
+\section{Discussion}
+
+The literature seems to corroborate that FPW allocation optimization can have a positive global effect on some crops and in some contexts, although a more comprehensive validation is still required to make broader claims. It would not be surprising if this generalizability gap is gradually bridged over time. However, some limitations we demonstrated here and that we shall discuss seem to also show that fundamental changes must occur in order for the full promise of such research to become concrete.
+
+\subsection{The Lack of Focus on Soil Health and its Environmental Risks}
+
+The systemic neglect of soil-health (Figure~\ref{fig:fpw-value-counts}) represents a significant limitation in current agricultural optimization. This gap stems from soil's functional complexity, which resists reduction to tractable objective functions; the scarcity of model-ready data for physical and biological soil indicators compared to yield and chemical data; and a methodological legacy prioritizing profitable inputs over complex ecological outcomes.
+
+This blind spot has profound environmental consequences. Models ignoring soil-health risk promoting short-term optimal strategies that degrade physical structure and biological vitality, leading to increased erosion, impaired nutrient cycling, reduced water retention, indirectly increasing deforestation and diminished climate resilience, undermining the sustainability these frameworks claim to support.
+
+Most critically, biological indicators are almost entirely absent. The omission of metrics like microbial biomass, enzyme activity, or nitrogen mineralization potential represents the most severe failure, as soil biology governs nutrient cycling, organic matter decomposition, structure formation, and carbon sequestration. Optimization frameworks that ignore soil's living component cannot truly navigate the trade-offs needed for resilient, sustainable agriculture.
+
+Some plausible reasons for this gap are:
+
+\begin{enumerate}
+ \item Soil is not considered considered as important as economic, GHG emissions, and water depletion by stake-holders;
+
+ \item Soil dynamics seems to not yet be sufficiently understood to the point where it is operationalizable by optimization modelers.
+\end{enumerate}
+
+Adopt the SHI Minimum Suite-SOC, 24-h CO$_2$ burst, and aggregate stability-as the default soil interface between field data and FPW model parameterization \citep{117}. SOC with texture maps to available water-holding capacity (AWHC) and initial C/N pools; the CO$_2$ burst proxies site-specific mineralization/turnover; aggregate stability provides an independent validation target for tillage/residue effects on infiltration, runoff, and erosion. Making these required inputs replaces literature defaults with local measurements, shrinks uncertainty around water stress, N supply, and pollutant fate, and-because SHI is standardized and low-cost-supports repeated sampling and regional benchmarking for stronger, scalable calibration/validation.
+
+For optimization, SHI enables process-tied objectives/constraints: (i) bound N mineralization using CO$_2$-burst-informed kinetics; (ii) target water-stress penalties with SOC/texture-derived AWHC rather than generic tables; (iii) validate hydrologic externalities by aligning modeled runoff/erosion with aggregate-stability trajectories during tillage transitions. In multi-objective settings, SOC improvements raise both AWHC and biological activity, shifting Pareto fronts toward lower leaching risk and input demand. Because SHI is regionally benchmarked (e.g., MLRA quantiles), results are comparable across sites, improving policy portability and transferability of optimized prescriptions.
+
+
+\subsection{From Environmental Constraints to Process-Based Objectives}
+
+Our review indicates that the field's dominant approach-treating environmental quality as a secondary constraint rather than a primary objective is associated with the soil-health gap. By framing sustainability through upper limits on inputs (e.g., nitrogen or water caps), this method positions the environment as a boundary condition rather than a dynamic system whose function can be enhanced.
+
+This constrains the solution space, making it difficult for models to identify or incentivize management strategies that actively build soil organic carbon or improve water infiltration. The focus becomes minimizing excessive harm rather than promoting ecological function, often leaving process-level drivers of soil-health outside the optimization framework.
+
+This approach is reinforced by a methodological divide observed in the literature. Mathematical programming's prevalence in water resource problems has enabled more process-explicit modeling; mass balance and fluid dynamics principles naturally accommodate constraints and objectives for water flow, salinity, and solute transport. Conversely, the common application of machine learning and metaheuristics to fertilizer and pesticide management-sometimes optimizing only proxy variables-often relies on data-driven surrogates.
+
+While these models effectively identify patterns in input-output relationships (e.g., yield responses to nutrients), they typically lack explicit representation of biogeochemical fate and transport pathways. This methodological imbalance widens the soil-health gap, as biologically mediated soil processes are challenging to capture through statistical response surfaces alone. The approximation nature of these methods can also introduce suboptimality, potentially limiting research impact.
+
+A shift toward more explicit, process-based environmental objectives related to soil-health may therefore be valuable. This could involve integrating validated mechanistic models for nutrient cycling, soil carbon dynamics, and hydrology into optimization frameworks. Rather than simply reducing fertilizer use, the aim might expand to minimizing modeled nitrate leaching and emissions; instead of capping irrigation, co-optimizing water uptake, drainage, and salinity. Making improved soil function and reduced pollutant loads explicit optimization targets could help decision-support tools better support resilient, high-functioning agroecosystems.
+
+\subsection{The validation Gap: How Geographic Bias and Insufficient Validation Undermine Environmental Claims}
+
+The environmental claims of many FPW optimization models face a \textbf{validation gap} arising from two interconnected issues: a limited evidence base and insufficient validation against measured environmental outcomes. The literature exhibits geographical and agronomic concentration, with many studies from regions like China and Iran and a strong focus on staple grain crops (Figure~\ref{fig:region-crop-bias}). This concentration produces models well-suited to arid, large-scale, water-limited systems, but their transferability to other important agroecosystems-such as temperate mixed-livestock operations or humid-region vegetable rotations with distinct nutrient and pest dynamics-remains uncertain.
+
+This contextual concentration contributes to a notable weakness in the current literature: limited validation against field-scale environmental measurements. While models are often tested for yield prediction or profit maximization, their environmental performance is less frequently confirmed with empirical data. Direct comparison of model-predicted pollutant loads with measurements from lysimeters, instrumented runoff plots, or eddy covariance systems is relatively uncommon. Instead, environmental performance is often inferred from proxies or estimated using uncalibrated process models.
+
+As a result, the environmental benefits of these optimization frameworks remain largely unverified. This validation gap may represent a barrier to practical adoption. Without field-level evidence demonstrating that proposed management strategies reduce environmental impacts while maintaining economic viability, farmers, land managers, and regulators may be hesitant to trust and implement these tools.
+
+\subsection{A Research Agenda for Environmentally Credible FPW Optimization}
+Based on the gaps identified, we suggest a research agenda to strengthen the environmental validation of FPW optimization, focusing on four areas:
+
+\begin{itemize}
+ \item \textbf{Develop Model-Ready Soil Health Indices.} A valuable step would be creating quantitative, multi-dimensional soil-health indices suitable for use as optimization objectives. Future research could move beyond chemical proxies to incorporate physical and biological indicators into management-sensitive metrics \citep{85}. Such indices would allow optimization frameworks to account for practices that enhance soil structure, nutrient cycling, and water retention, helping address the gap identified in our review.
+
+
+ \item \textbf{Explore Hybrid Modeling Approaches.} To balance environmental realism with computational efficiency, research could examine hybrid models that integrate validated mechanistic process models (e.g., hydrology, nutrient cycling, pest dynamics, crop growth) with machine learning and metaheuristic search capabilities. Using process models to generate objective function values helps ground optimization in biophysical principles, while ML/MH algorithms can efficiently explore complex decision spaces. This approach may reduce current reliance on simplified environmental proxies, though attention to suboptimality from approximation methods remains important.
+
+ \item \textbf{Broaden Geographic and System Coverage.} The applicability of FPW optimization could be enhanced by extending research beyond grain crops in water-limited regions to include diverse systems such as perennial forages, integrated crop-livestock operations, and specialty crops in temperate and humid climates \citep{30, 77, 80}. Expanding this scope may increase the practical utility of optimization tools across different agricultural contexts and environmental conditions.
+
+ \item \textbf{Establish Validation Benchmarks and Data Sharing.} To strengthen credibility, the community could benefit from publicly accessible, standardized datasets for model validation. These might draw from long-term research sites offering co-located data on management, yields, and measured environmental outcomes. Such resources would enable more rigorous, transparent model testing and encourage empirical validation beyond simulation-only studies \citep{28, 67}.
+
+\end{itemize}
+
+Taken together, our review shows that FPW optimization studies tend to treat environmental quality as constraints rather than explicit objectives and rely largely on simulated (vs. measured) validation, indicating clear priorities to (i) elevate fate-transport endpoints to stated objectives and (ii) report transparent, measurement-anchored validation when available.
+
+\section{Conclusion}
+
+Despite growing algorithmic sophistication, FPW optimization often neglects process-based environmental quality. Two gaps drive this: a soil-health gap (key soil functions are sidelined) and a validation gap (scarce benchmarking against measured environmental outcomes and an over-focus on narrow contexts). Progress requires reframing environmental protection from secondary constraints to primary, process-based objectives-e.g., improved soil function and reduced pollutant loads. A focused agenda should: (1) develop model-ready, multi-dimensional soil-health indices; (2) prioritize hybrid frameworks that pair mechanistic realism with advanced search methods; (3) build public benchmarks and datasets enabling field-scale validation of environmental outcomes; and (4) expand beyond staple grains in arid systems to improve generalizability. Addressing these priorities can yield decision-support tools that genuinely advance resilient agriculture and long-term environmental quality.
+
+\section*{Data Availability Statement}
+
+All data and code are available at \\
+ \url{https://github.com/htttresearch/FPW\_paper} \cite{repo}.
+
+\section*{Conflict of Interest}
+The authors declare no conflicts of interest.
+
+\section*{Author Contributions}
+\textbf{Conceptualization:} H.T.T. Tavares; E.G. Serra; S.L.C. Bonecker.
+\textbf{Methodology:} H.T.T. Tavares; E.G. Serra; S.L.C. Bonecker.
+\textbf{Investigation:} H.T.T. Tavares; E.G. Serra; S.L.C. Bonecker.
+\textbf{Data curation:} H.T.T. Tavares; E.G. Serra.
+\textbf{Formal analysis:} H.T.T. Tavares; E.G. Serra.
+\textbf{Visualization:} H.T.T. Tavares.
+\textbf{Writing-original draft:} H.T.T. Tavares.
+\textbf{Writing-review \& editing:} H.T.T. Tavares; E.G. Serra; S.L.C. Bonecker.
+\textbf{Supervision:} E.G. Serra; S.L.C. Bonecker.
+\textbf{Project administration:} E.G. Serra; H.T.T. Tavares
+All authors read and approved the final manuscript.
+
+
+\section*{Supplementary Material}
+All code and data to fully reproduce the analyses and figures are archived at \\ \url{https://github.com/htttresearch/FPW\_paper}.
+
+\section*{Language Model Disclosure}
+
+ChatGPT 5 was used to improve readability.
+
+\bibliographystyle{apacite}
+\bibliography{fpwbib_final.bib}
+
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

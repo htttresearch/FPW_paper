@@ -1,0 +1,58 @@
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: fpw_paper.aux
+The style file: apacite.bst
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: fpwbib_final.bib
+Warning--I didn't find a database entry for "500"
+apacite.bst [2013/07/21 v6.03 APA bibliography style]
+You've used 34 entries,
+            6951 wiz_defined-function locations,
+            1494 strings with 19448 characters,
+and the built_in function-call counts, 83225 in all, are:
+= -- 9834
+> -- 730
+< -- 4694
++ -- 4970
+- -- 70
+* -- 5970
+:= -- 16510
+add.period$ -- 139
+call.type$ -- 34
+change.case$ -- 592
+chr.to.int$ -- 0
+cite$ -- 68
+duplicate$ -- 2288
+empty$ -- 2795
+format.name$ -- 1336
+if$ -- 14665
+int.to.chr$ -- 0
+int.to.str$ -- 102
+missing$ -- 0
+newline$ -- 976
+num.names$ -- 274
+pop$ -- 1082
+preamble$ -- 1
+purify$ -- 148
+quote$ -- 0
+skip$ -- 4618
+stack$ -- 0
+substring$ -- 5305
+swap$ -- 1323
+text.length$ -- 96
+text.prefix$ -- 0
+top$ -- 1
+type$ -- 2848
+warning$ -- 0
+while$ -- 473
+width$ -- 0
+write$ -- 1283
+(There was 1 warning)
